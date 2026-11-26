@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesin ATM Realistis OOP - SMK Muhammadiyah Pakem</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+        body {
+            background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .atm-cabinet {
+            background: linear-gradient(160deg, #475569 0%, #1e293b 45%, #0f172a 100%);
+            width: 100%;
+            max-width: 860px;
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), inset 0 2px 5px rgba(255, 255, 255, 0.2);
+            border: 3px solid #64748b;
+        }
+        .atm-fascia {
+            background: linear-gradient(90deg, #0284c7, #0369a1, #0284c7);
+            padding: 14px 22px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            border: 2px solid #7dd3fc;
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.45);
+        }
+        .atm-fascia h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .atm-badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .badge {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 1px solid #38bdf8;
+        }
+        .monitor-housing {
+            display: grid;
+            grid-template-columns: 58px 1fr 58px;
+            gap: 12px;
+            align-items: center;
+            background: #0f172a;
+            padding: 18px 14px;
+            border-radius: 16px;
+            border: 4px solid #334155;
+            box-shadow: inset 0 4px 15px rgba(0,0,0,0.9);
+        }
+        .bezel-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .bezel-btn {
+            height: 38px;
+            background: linear-gradient(180deg, #cbd5e1, #64748b);
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #1e293b;
+            position: relative;
+        }
+        .bezel-btn::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 10px;
+            height: 3px;
+            background: #0f172a;
+            transform: translateY(-50%);
+        }
+        .bezel-col.left .bezel-btn::after { right: 4px; }
+        .bezel-col.right .bezel-btn::after { left: 4px; }
+        .bezel-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1e293b;
+        }
+        .lcd-display {
+            background: linear-gradient(180deg, #075985 0%, #0c4a6e 50%, #082f49 100%);
+            border: 5px solid #020617;
+            border-radius: 10px;
+            height: 340px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85);
+            position: relative;
+            overflow: hidden;
+        }
+        .lcd-topbar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #bae6fd;
+            border-bottom: 1px solid rgba(125, 211, 252, 0.35);
+            padding-bottom: 6px;
+        }
+        .lcd-title {
+            text-align: center;
+            font-size: 1.02rem;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 0.8px;
+            margin-top: 6px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+        }
+        .lcd-body {
+            text-align: center;
+            margin: auto 0;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: #f0f9ff;
+        }
+        .digital-box {
+            font-size: 1.5rem;
+            letter-spacing: 6px;
+            background: rgba(2, 6, 23, 0.75);
+            padding: 8px 18px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 8px;
+            border: 1px solid #38bdf8;
+            min-width: 210px;
+            color: #38bdf8;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+        }
+        .lcd-softkeys {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .sk-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: 46%;
+        }
+        .sk-col.right { text-align: right; }
+        .sk-item {
+            background: rgba(2, 6, 23, 0.6);
+            padding: 6px 10px;
+            border-radius: 4px;
+            border-left: 3px solid #38bdf8;
+            color: #ffffff;
+        }
+        .sk-col.right .sk-item {
+            border-left: none;
+            border-right: 3px solid #38bdf8;
+        }
+        .lower-console {
+            display: grid;
+            grid-template-columns: 1.05fr 1.15fr;
+            gap: 18px;
+            margin-top: 18px;
+        }
+        .pinpad-shield {
+            background: #0f172a;
+            padding: 16px;
+            border-radius: 14px;
+            border: 3px solid #334155;
+            box-shadow: inset 0 3px 10px rgba(0,0,0,0.8);
+        }
+        .pinpad-label {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+        }
+        .key-btn {
+            padding: 13px 0;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #f1f5f9, #94a3b8);
+            color: #0f172a;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #475569;
+        }
+        .key-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #475569;
+        }
+        .key-btn.cancel { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 4px 0 #7f1d1d; }
+        .key-btn.clear  { background: linear-gradient(180deg, #f59e0b, #b45309); color: #fff; box-shadow: 0 4px 0 #78350f; }
+        .key-btn.enter  { background: linear-gradient(180deg, #22c55e, #15803d); color: #fff; box-shadow: 0 4px 0 #14532d; }
+        .hardware-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .hw-module {
+            background: #0f172a;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+        }
+        .hw-header {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            font-weight: bold;
+            letter-spacing: 0.8px;
+            margin-bottom: 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-led {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+            animation: blink 1.4s infinite;
+        }
+        .status-led.inserted {
+            background: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+            animation: none;
+        }
+        @keyframes blink {
+            50% { opacity: 0.3; }
+        }
+        .wallet-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .atm-card {
+            background: linear-gradient(135deg, #1d4ed8, #0284c7);
+            border: 1px solid #7dd3fc;
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+        .atm-card.gold {
+            background: linear-gradient(135deg, #b45309, #d97706);
+            border-color: #fde68a;
+        }
+        .atm-card:hover { transform: translateY(-2px); }
+        .card-chip {
+            width: 22px;
+            height: 15px;
+            background: linear-gradient(135deg, #fde047, #ca8a04);
+            border-radius: 3px;
+            margin-bottom: 4px;
+        }
+        .card-name { font-size: 0.78rem; font-weight: bold; }
+        .card-meta { font-size: 0.7rem; opacity: 0.9; font-family: monospace; }
+        .slot-opening {
+            height: 12px;
+            background: #020617;
+            border: 2px solid #475569;
+            border-radius: 4px;
+            box-shadow: inset 0 2px 5px #000;
+        }
+        .cash-stack {
+            margin-top: 8px;
+            background: linear-gradient(90deg, #dc2626, #ef4444);
+            border: 2px dashed #fecaca;
+            color: #ffffff;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            display: none;
+            animation: ejectAnim 0.5s ease-out;
+        }
+        .cash-stack.blue {
+            background: linear-gradient(90deg, #1d4ed8, #2563eb);
+            border-color: #bfdbfe;
+        }
+        .receipt-sheet {
+            margin-top: 8px;
+            background: #f8fafc;
+            color: #0f172a;
+            font-family: 'Consolas', monospace;
+            font-size: 0.73rem;
+            padding: 10px;
+            border-radius: 3px;
+            white-space: pre-line;
+            border-top: 4px dashed #64748b;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+            max-height: 145px;
+            overflow-y: auto;
+            cursor: pointer;
+            display: none;
+            animation: ejectAnim 0.6s ease-out;
+        }
+        @keyframes ejectAnim {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="atm-cabinet">
+    <div class="atm-fascia">
+        <h1>BANK RPL • SIMULASI TABUNGAN ATM</h1>
+        <div class="atm-badges">
+            <span class="badge">PECAHAN Rp 50.000 & Rp 100.000</span>
+            <span class="badge">DATA DUMMY</span>
+        </div>
+    </div>
+
+    <div class="monitor-housing">
+        <div class="bezel-col left">
+            <button class="bezel-btn" onclick="mesinATM.tekanBezel('L1')"></button>
+            <button class="bezel-btn" onclick="mesinATM.tekanBezel('L2')"></button>
+            <button class="bezel-btn" onclick="mesinATM.tekanBezel('L3')"></button>
+            <button class="bezel-btn" onclick="mesinATM.tekanBezel('L4')"></button>
+        </div>
+
+        <div class="lcd-display">
+            <div class="lcd-topbar">
+                <span>SMK MUHAMMADIYAH PAKEM</span>
+                <span id="lcd-clock"></span>
+            </div>
+            <div class="lcd-title" id="lcd-title">SELAMAT DATANG DI BANK RPL</div>
+            <div class="lcd-body" id="lcd-body">
+                Silakan masukkan kartu ATM Anda pada slot kartu di kanan bawah untuk memulai transaksi.
+            </div>
+            <div class="lcd-softkeys" id="lcd-softkeys"></div>
+        </div>
+
+        <div class="bezel-col right">
+            <button class="bezel-btn" onclick="mesinATM.tekanBezel('R1')"></button>
+            <button class="bezel-btn" onclick="mesinATM.tekanBezel('R2')"></button>
+            <button class="bezel-btn" onclick="mesinATM.tekanBezel('R3')"></button>
+            <button class="bezel-btn" onclick="mesinATM.tekanBezel('R4')"></button>
+        </div>
+    </div>
+
+    <div class="lower-console">
+        <div class="pinpad-shield">
+            <div class="pinpad-label">🔒 TUTUP TANGAN ANDA SAAT MENEKAN PIN</div>
+            <div class="keypad-grid">
+                <button class="key-btn" onclick="mesinATM.tekanAngka('1')">1</button>
+                <button class="key-btn" onclick="mesinATM.tekanAngka('2')">2</button>
+                <button class="key-btn" onclick="mesinATM.tekanAngka('3')">3</button>
+                <button class="key-btn cancel" onclick="mesinATM.tekanCancel()">CANCEL</button>
+
+                <button class="key-btn" onclick="mesinATM.tekanAngka('4')">4</button>
+                <button class="key-btn" onclick="mesinATM.tekanAngka('5')">5</button>
+                <button class="key-btn" onclick="mesinATM.tekanAngka('6')">6</button>
+                <button class="key-btn clear" onclick="mesinATM.tekanClear()">CLEAR</button>
+
+                <button class="key-btn" onclick="mesinATM.tekanAngka('7')">7</button>
+                <button class="key-btn" onclick="mesinATM.tekanAngka('8')">8</button>
+                <button class="key-btn" onclick="mesinATM.tekanAngka('9')">9</button>
+                <button class="key-btn enter" onclick="mesinATM.tekanEnter()">ENTER</button>
+
+                <button class="key-btn" disabled></button>
+                <button class="key-btn" onclick="mesinATM.tekanAngka('0')">0</button>
+                <button class="key-btn" onclick="mesinATM.tekanAngka('000')">000</button>
+                <button class="key-btn" disabled></button>
+            </div>
+        </div>
+
+        <div class="hardware-panel">
+            <div class="hw-module">
+                <div class="hw-header">
+                    <span>1. CARD READER (KLIK KARTU UNTUK MEMASUKKAN)</span>
+                    <span class="status-led" id="card-led"></span>
+                </div>
+                <div class="wallet-cards">
+                    <div class="atm-card" onclick="mesinATM.masukkanKartu('111001')">
+                        <div class="card-chip"></div>
+                        <div class="card-name">Azriel Syawal Fahrezy</div>
+                        <div class="card-meta">Rek: 111001 | PIN: 123456</div>
+                    </div>
+                    <div class="atm-card gold" onclick="mesinATM.masukkanKartu('111002')">
+                        <div class="card-chip"></div>
+                        <div class="card-name">M. Fathan Alfarizi</div>
+                        <div class="card-meta">Rek: 111002 | PIN: 654321</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hw-module">
+                <div class="hw-header"><span>2. CASH DISPENSER (KLIK UANG UNTUK MENGAMBIL)</span></div>
+                <div class="slot-opening"></div>
+                <div class="cash-stack" id="cash-tray" onclick="this.style.display='none'"></div>
+            </div>
+
+            <div class="hw-module">
+                <div class="hw-header"><span>3. RECEIPT PRINTER (KLIK STRUK UNTUK MENYIMPAN)</span></div>
+                <div class="slot-opening"></div>
+                <div class="receipt-sheet" id="receipt-tray" onclick="this.style.display='none'"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    setInterval(function () {
+        document.getElementById("lcd-clock").textContent = new Date().toLocaleString("id-ID");
+    }, 1000);
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioCtx();
+
+    function playTone(freq, duration, type, delay) {
+        if (!type) type = "sine";
+        if (!delay) delay = 0;
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.07, audioCtx.currentTime + delay);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function soundBeep() { playTone(880, 0.07, "sine", 0); }
+    function soundError() { playTone(320, 0.25, "sawtooth", 0); }
+    function soundCashDispense() {
+        for (let i = 0; i < 6; i++) {
+            playTone(520 + (i % 2) * 140, 0.06, "square", i * 0.09);
+        }
+    }
+
+    function formatRupiah(nominal) {
+        return "Rp " + nominal.toLocaleString("id-ID");
+    }
+
+    class Nasabah {
+        constructor(idNasabah, nama) {
+            this._idNasabah = idNasabah;
+            this._nama = nama;
+        }
+        getIdNasabah() { return this._idNasabah; }
+        getNama() { return this._nama; }
+    }
+
+    class Transaksi {
+        constructor(idTransaksi, jenis, nominal, saldoAkhir, keterangan) {
+            this._idTransaksi = idTransaksi;
+            this._jenis = jenis;
+            this._nominal = nominal;
+            this._waktu = new Date().toLocaleString("id-ID");
+            this._saldoAkhir = saldoAkhir;
+            this._keterangan = keterangan || "-";
+        }
+        cetakStruk(noRek, namaNasabah) {
+            return (
+                "======================================\n" +
+                "         BANK RPL - BUKTI ATM\n" +
+                "======================================\n" +
+                "TANGGAL  : " + this._waktu + "\n" +
+                "NO. REF  : " + this._idTransaksi + "\n" +
+                "NAMA     : " + namaNasabah.toUpperCase() + "\n" +
+                "NO. REK  : " + noRek + "\n" +
+                "--------------------------------------\n" +
+                "TRANSAKSI: " + this._jenis + "\n" +
+                "KETERANGN: " + this._keterangan + "\n" +
+                "NOMINAL  : " + formatRupiah(this._nominal) + "\n" +
+                "SALDO    : " + formatRupiah(this._saldoAkhir) + "\n" +
+                "======================================\n" +
+                "   SIMPAN STRUK SEBAGAI BUKTI SAH"
+            );
+        }
+    }
+
+    class Rekening {
+        constructor(noRekening, pin, saldoAwal, nasabah) {
+            this._noRekening = noRekening;
+            this._pin = pin;
+            this._saldo = saldoAwal;
+            this._nasabah = nasabah;
+            this._riwayat = [];
+            this.BATAS_TARIK_MAKSIMAL = 5000000;
+        }
+        cekPin(pinInput) { return this._pin === pinInput; }
+        getNoRekening() { return this._noRekening; }
+        getIdNasabah() { return this._nasabah.getIdNasabah(); }
+        getNamaPemilik() { return this._nasabah.getNama(); }
+        getSaldo() { return this._saldo; }
+        getRiwayat() { return this._riwayat; }
+
+        tambahSaldo(nominal) {
+            if (isNaN(nominal) || nominal <= 0) {
+                return { ok: false, msg: "Nominal tambah saldo harus lebih dari Rp 0." };
+            }
+            if (nominal % 50000 !== 0) {
+                return { ok: false, msg: "Tambah saldo wajib kelipatan Rp 50.000." };
+            }
+            this._saldo += nominal;
+            const idTrx = "TRX-" + Math.floor(100000 + Math.random() * 900000);
+            const trx = new Transaksi(idTrx, "TAMBAH SALDO", nominal, this._saldo, "SETOR TUNAI");
+            this._riwayat.push(trx);
+            return { ok: true, trx: trx };
+        }
+
+        penarikanSaldo(nominal) {
+            if (isNaN(nominal) || nominal <= 0) {
+                return { ok: false, msg: "Nominal penarikan saldo harus lebih dari Rp 0." };
+            }
+            if (nominal % 50000 !== 0) {
+                return { ok: false, msg: "Penarikan saldo wajib kelipatan Rp 50.000." };
+            }
+            if (nominal > this.BATAS_TARIK_MAKSIMAL) {
+                return { ok: false, msg: "Melebihi batas penarikan Rp 5.000.000." };
+            }
+            if (nominal > this._saldo) {
+                return { ok: false, msg: "SALDO TABUNGAN TIDAK MENCUKUPI." };
+            }
+            this._saldo -= nominal;
+            const idTrx = "TRX-" + Math.floor(100000 + Math.random() * 900000);
+            const trx = new Transaksi(idTrx, "PENARIKAN SALDO", nominal, this._saldo, "TARIK TUNAI");
+            this._riwayat.push(trx);
+            return { ok: true, trx: trx };
+        }
+    }
+
+    class ATM {
+        constructor() {
+            this._daftarRekening = {};
+            this._rekeningAktif = null;
+            this._kandidatRekening = null;
+            this._state = "IDLE";
+            this._buffer = "";
+            this._percobaanPin = 0;
+        }
+
+        tambahRekening(rek) {
+            this._daftarRekening[rek.getNoRekening()] = rek;
+        }
+
+        render(title, bodyHTML, kiri, kanan) {
+            if (!kiri) kiri = ["", "", "", ""];
+            if (!kanan) kanan = ["", "", "", ""];
+            document.getElementById("lcd-title").textContent = title;
+            document.getElementById("lcd-body").innerHTML = bodyHTML;
+            const sk = document.getElementById("lcd-softkeys");
+            const hasKeys = kiri.some(Boolean) || kanan.some(Boolean);
+            if (!hasKeys) {
+                sk.innerHTML = "";
+                return;
+            }
+            let leftHTML = "";
+            for (let i = 0; i < kiri.length; i++) {
+                leftHTML += kiri[i] ? '<div class="sk-item">◀ ' + kiri[i] + '</div>' : '<div style="height:28px"></div>';
+            }
+            let rightHTML = "";
+            for (let i = 0; i < kanan.length; i++) {
+                rightHTML += kanan[i] ? '<div class="sk-item">' + kanan[i] + ' ▶</div>' : '<div style="height:28px"></div>';
+            }
+            sk.innerHTML = '<div class="sk-col">' + leftHTML + '</div><div class="sk-col right">' + rightHTML + '</div>';
+        }
+
+        masukkanKartu(noRek) {
+            soundBeep();
+            if (this._state !== "IDLE") {
+                soundError();
+                alert("Kartu masih terpasang di mesin! Tekan CANCEL untuk mengeluarkan kartu.");
+                return;
+            }
+            this._kandidatRekening = this._daftarRekening[noRek];
+            this._percobaanPin = 0;
+            this._buffer = "";
+            this._state = "BAHASA";
+            document.getElementById("card-led").classList.add("inserted");
+            document.getElementById("cash-tray").style.display = "none";
+            document.getElementById("receipt-tray").style.display = "none";
+
+            this.render(
+                "SILAKAN PILIH BAHASA / SELECT LANGUAGE",
+                "Kartu Terbaca: <strong>" + this._kandidatRekening.getNamaPemilik() + "</strong><br>Silakan pilih bahasa transaksi Anda.",
+                ["", "", "", ""],
+                ["", "", "BAHASA INDONESIA", "ENGLISH"]
+            );
+        }
+
+        keLayarPin(pesanTambahan) {
+            if (!pesanTambahan) pesanTambahan = "";
+            this._state = "INPUT_PIN";
+            this._buffer = "";
+            this.render(
+                "MASUKKAN PIN ANDA",
+                pesanTambahan + "Demi keamanan, tutup tangan Anda saat menekan PIN.<br>Tekan <strong>ENTER</strong> jika sudah 6 digit:<br><div class='digital-box' id='disp-box'>------</div>",
+                ["", "", "", ""],
+                ["", "", "", "BATAL / KELUAR"]
+            );
+        }
+
+        keMenuUtama() {
+            this._state = "MENU_UTAMA";
+            this._buffer = "";
+            this.render(
+                "MENU LAYANAN TABUNGAN ATM",
+                "Nasabah: <strong>" + this._rekeningAktif.getNamaPemilik() + "</strong> (" + this._rekeningAktif.getNoRekening() + ")<br>Silakan pilih transaksi yang Anda inginkan:",
+                ["PENARIKAN SALDO", "TAMBAH SALDO", "", ""],
+                ["CEK TABUNGAN", "RIWAYAT TRANSAKSI", "", "KELUAR / KARTU"]
+            );
+        }
+
+        keMenuPaketTarik() {
+            this._state = "PAKET_TARIK";
+            this._buffer = "";
+            this.render(
+                "PILIH NOMINAL PENARIKAN SALDO",
+                "Pilih paket nominal atau tekan <strong>NOMINAL LAIN</strong>:",
+                ["Rp 100.000", "Rp 250.000", "Rp 500.000", "Rp 1.000.000"],
+                ["Rp 1.500.000", "Rp 2.000.000", "NOMINAL LAIN", "KEMBALI"]
+            );
+        }
+
+        keMenuPaketTambah() {
+            this._state = "PAKET_TAMBAH";
+            this._buffer = "";
+            this.render(
+                "PILIH NOMINAL TAMBAH SALDO",
+                "Pilih paket setoran atau tekan <strong>NOMINAL LAIN</strong>:",
+                ["Rp 100.000", "Rp 250.000", "Rp 500.000", "Rp 1.000.000"],
+                ["Rp 1.500.000", "Rp 2.000.000", "NOMINAL LAIN", "KEMBALI"]
+            );
+        }
+
+        tekanAngka(d) {
+            soundBeep();
+            if (this._state === "INPUT_PIN") {
+                if (this._buffer.length < 6) {
+                    this._buffer += d[0];
+                    document.getElementById("disp-box").textContent = "*".repeat(this._buffer.length).padEnd(6, "-");
+                }
+            } else if (this._state === "INPUT_TARIK" || this._state === "INPUT_TAMBAH") {
+                if (this._buffer.length < 9) {
+                    this._buffer += d;
+                    const val = parseInt(this._buffer || "0", 10);
+                    document.getElementById("disp-box").textContent = formatRupiah(val);
+                }
+            }
+        }
+
+        tekanClear() {
+            soundBeep();
+            this._buffer = "";
+            if (this._state === "INPUT_PIN") {
+                document.getElementById("disp-box").textContent = "------";
+            } else if (this._state === "INPUT_TARIK" || this._state === "INPUT_TAMBAH") {
+                document.getElementById("disp-box").textContent = "Rp 0";
+            }
+        }
+
+        tekanCancel() {
+            soundError();
+            if (this._state === "IDLE" || this._state === "PROCESSING") return;
+            const subMenus = ["PAKET_TARIK", "PAKET_TAMBAH", "INPUT_TARIK", "INPUT_TAMBAH", "HASIL"];
+            if (subMenus.indexOf(this._state) !== -1) {
+                this.keMenuUtama();
+                return;
+            }
+            this.keluarkanKartu("Transaksi dibatalkan. Silakan ambil kartu ATM Anda.");
+        }
+
+        tekanEnter() {
+            soundBeep();
+            const self = this;
+            if (this._state === "INPUT_PIN") {
+                if (this._kandidatRekening.cekPin(this._buffer)) {
+                    this._rekeningAktif = this._kandidatRekening;
+                    this.keMenuUtama();
+                } else {
+                    soundError();
+                    this._percobaanPin++;
+                    const sisa = 3 - this._percobaanPin;
+                    if (sisa > 0) {
+                        this.keLayarPin("<span style='color:#fca5a5;'>PIN SALAH! Sisa kesempatan: " + sisa + "x.</span><br>");
+                    } else {
+                        this.keluarkanKartu("KARTU ANDA DIBLOKIR! Salah memasukkan PIN 3 kali berturut-turut.");
+                    }
+                }
+            } else if (this._state === "INPUT_TARIK") {
+                const nom = parseInt(this._buffer || "0", 10);
+                this.prosesTransaksiDenganAnimasi(function () { self.selesaiPenarikanSaldo(nom); });
+            } else if (this._state === "INPUT_TAMBAH") {
+                const nom = parseInt(this._buffer || "0", 10);
+                this.prosesTransaksiDenganAnimasi(function () { self.selesaiTambahSaldo(nom); });
+            }
+        }
+
+        tekanBezel(pos) {
+            soundBeep();
+            const self = this;
+            const paket = { L1: 100000, L2: 250000, L3: 500000, L4: 1000000, R1: 1500000, R2: 2000000 };
+
+            if (this._state === "BAHASA") {
+                if (pos === "R3" || pos === "R4") this.keLayarPin();
+            } else if (this._state === "MENU_UTAMA") {
+                if (pos === "L1") this.keMenuPaketTarik();
+                if (pos === "L2") this.keMenuPaketTambah();
+                if (pos === "R1") this.tampilkanCekTabungan();
+                if (pos === "R2") this.tampilkanMutasi();
+                if (pos === "R4") this.keluarkanKartu("Terima kasih telah bertransaksi di Bank RPL.");
+            } else if (this._state === "PAKET_TARIK") {
+                if (paket[pos]) {
+                    this.prosesTransaksiDenganAnimasi(function () { self.selesaiPenarikanSaldo(paket[pos]); });
+                } else if (pos === "R3") {
+                    this.bukaFormNominal("INPUT_TARIK", "PENARIKAN SALDO MANUAL", "Masukkan nominal penarikan (kelipatan Rp 50.000):");
+                } else if (pos === "R4") {
+                    this.keMenuUtama();
+                }
+            } else if (this._state === "PAKET_TAMBAH") {
+                if (paket[pos]) {
+                    this.prosesTransaksiDenganAnimasi(function () { self.selesaiTambahSaldo(paket[pos]); });
+                } else if (pos === "R3") {
+                    this.bukaFormNominal("INPUT_TAMBAH", "TAMBAH SALDO MANUAL", "Masukkan nominal tambah saldo (kelipatan Rp 50.000):");
+                } else if (pos === "R4") {
+                    this.keMenuUtama();
+                }
+            } else if (this._state === "HASIL") {
+                if (pos === "R3") this.keMenuUtama();
+                if (pos === "R4") this.keluarkanKartu("Terima kasih. Jangan lupa ambil kartu dan struk Anda.");
+            } else {
+                const inputStates = ["INPUT_PIN", "INPUT_TARIK", "INPUT_TAMBAH"];
+                if (inputStates.indexOf(this._state) !== -1 && pos === "R4") {
+                    this.tekanCancel();
+                }
+            }
+        }
+
+        bukaFormNominal(nextState, judul, subjudul) {
+            this._state = nextState;
+            this._buffer = "";
+            this.render(
+                judul,
+                subjudul + "<br>Tekan <strong>ENTER</strong> untuk melanjutkan:<br><div class='digital-box' id='disp-box'>Rp 0</div>",
+                ["", "", "", ""],
+                ["", "", "", "BATAL"]
+            );
+        }
+
+        prosesTransaksiDenganAnimasi(callback) {
+            this._state = "PROCESSING";
+            this.render(
+                "HARAP TUNGGU...",
+                "Transaksi Anda sedang diproses oleh sistem.<br>Mohon jangan mencabut kartu ATM Anda."
+            );
+            setTimeout(callback, 800);
+        }
+
+        cetakKePrinter(trx) {
+            const tray = document.getElementById("receipt-tray");
+            tray.style.display = "block";
+            tray.textContent = trx.cetakStruk(this._rekeningAktif.getNoRekening(), this._rekeningAktif.getNamaPemilik());
+        }
+
+        selesaiPenarikanSaldo(nominal) {
+            const res = this._rekeningAktif.penarikanSaldo(nominal);
+            if (!res.ok) {
+                soundError();
+                this.tampilkanError(res.msg);
+                return;
+            }
+            soundCashDispense();
+            const isSeratus = nominal >= 100000 && nominal % 100000 === 0;
+            const cashTray = document.getElementById("cash-tray");
+            cashTray.className = isSeratus ? "cash-stack" : "cash-stack blue";
+            cashTray.style.display = "block";
+            cashTray.textContent = "💵 AMBIL UANG TUNAI: " + formatRupiah(nominal) + " (Pecahan " + (isSeratus ? "Rp 100.000" : "Rp 50.000") + ")";
+
+            this.cetakKePrinter(res.trx);
+            this._state = "HASIL";
+            this.render(
+                "PENARIKAN SALDO BERHASIL",
+                "Penarikan sebesar <strong>" + formatRupiah(nominal) + "</strong> berhasil.<br>Sisa Saldo Tabungan: <strong>" + formatRupiah(this._rekeningAktif.getSaldo()) + "</strong>",
+                ["", "", "", ""],
+                ["", "", "MENU UTAMA", "KELUAR / KARTU"]
+            );
+        }
+
+        selesaiTambahSaldo(nominal) {
+            const res = this._rekeningAktif.tambahSaldo(nominal);
+            if (!res.ok) {
+                soundError();
+                this.tampilkanError(res.msg);
+                return;
+            }
+            soundCashDispense();
+            this.cetakKePrinter(res.trx);
+            this._state = "HASIL";
+            this.render(
+                "TAMBAH SALDO BERHASIL",
+                "Penambahan saldo sebesar <strong>" + formatRupiah(nominal) + "</strong> berhasil.<br>Saldo Tabungan Terkini: <strong>" + formatRupiah(this._rekeningAktif.getSaldo()) + "</strong>",
+                ["", "", "", ""],
+                ["", "", "MENU UTAMA", "KELUAR / KARTU"]
+            );
+        }
+
+        tampilkanCekTabungan() {
+            this._state = "HASIL";
+            this.render(
+                "INFORMASI SALDO TABUNGAN",
+                "ID Nasabah : <strong>" + this._rekeningAktif.getIdNasabah() + "</strong><br>" +
+                "Nama       : <strong>" + this._rekeningAktif.getNamaPemilik() + "</strong><br>" +
+                "No. Rek    : <strong>" + this._rekeningAktif.getNoRekening() + "</strong><br>" +
+                "Jenis      : <strong>Tabungan Simulasi RPL</strong><br><br>" +
+                "SALDO TABUNGAN:<br><span style='font-size:1.4rem; color:#4ade80; font-weight:bold;'>" + formatRupiah(this._rekeningAktif.getSaldo()) + "</span>",
+                ["", "", "", ""],
+                ["", "", "MENU UTAMA", "KELUAR / KARTU"]
+            );
+        }
+
+        tampilkanMutasi() {
+            this._state = "HASIL";
+            const list = this._rekeningAktif.getRiwayat();
+            if (list.length > 0) {
+                const tray = document.getElementById("receipt-tray");
+                tray.style.display = "block";
+                const noRek = this._rekeningAktif.getNoRekening();
+                const nama = this._rekeningAktif.getNamaPemilik();
+                tray.textContent = list.map(function (t) { return t.cetakStruk(noRek, nama); }).join("\n\n");
+            }
+            this.render(
+                "RIWAYAT TRANSAKSI SESI INI",
+                list.length > 0
+                    ? "Tercatat <strong>" + list.length + " transaksi</strong>. Struk lengkap telah dicetak pada Receipt Printer."
+                    : "Belum ada aktivitas transaksi pada sesi ini.",
+                ["", "", "", ""],
+                ["", "", "MENU UTAMA", "KELUAR / KARTU"]
+            );
+        }
+
+        tampilkanError(pesan) {
+            this._state = "HASIL";
+            this.render(
+                "TRANSAKSI GAGAL",
+                "<span style='color:#fca5a5; font-weight:bold;'>" + pesan + "</span>",
+                ["", "", "", ""],
+                ["", "", "MENU UTAMA", "KELUAR / KARTU"]
+            );
+        }
+
+        keluarkanKartu(pesan) {
+            this._rekeningAktif = null;
+            this._kandidatRekening = null;
+            this._buffer = "";
+            this._state = "IDLE";
+            document.getElementById("card-led").classList.remove("inserted");
+
+            this.render(
+                "SILAKAN AMBIL KARTU ANDA",
+                pesan + "<br><br>Klik salah satu kartu di kanan bawah untuk memulai sesi berikutnya."
+            );
+        }
+    }
+
+    const nsb1 = new Nasabah("NSB-01", "Azriel Syawal Fahrezy");
+    const nsb2 = new Nasabah("NSB-02", "Muhammad Fathan Alfarizi");
+
+    const mesinATM = new ATM();
+    mesinATM.tambahRekening(new Rekening("111001", "123456", 1500000, nsb1));
+    mesinATM.tambahRekening(new Rekening("111002", "654321", 500000, nsb2));
+</script>
+
+</body>
+</html>
